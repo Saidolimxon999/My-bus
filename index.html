@@ -147,7 +147,17 @@ setInterval(()=>{if(mapTiles)mapTiles.redraw();},300000);
 
 const readRequests=()=>{try{return JSON.parse(localStorage.getItem('mybus-demo-requests')||'[]')}catch{return []}};
 const saveRequests=v=>localStorage.setItem('mybus-demo-requests',JSON.stringify(v));
-document.getElementById('busFind').onclick=()=>{const n=document.getElementById('busNumber').value.trim();if(currentCity==='kokand'){document.getElementById('liveBusResult').textContent='Qo‘qon uchun '+(n?'“'+n+'” raqamli avtobus':'avtobus')+' bo‘yicha rasmiy GPS/yo‘nalish ma’lumoti hali ulanmagan. Noto‘g‘ri raqam yoki joylashuv ko‘rsatmaymiz.';return;}const b=buses.find(x=>x.id===n||x.name.toLowerCase().includes(n.toLowerCase()));document.getElementById('liveBusResult').textContent=n?(b?b.name+' — '+b.place+'. Bu namuna nuqta, jonli GPS emas.':'Bu raqam bo‘yicha hozircha avtobus topilmadi.'):'Avtobus raqamini kiriting.'};
+function searchBusRoute(){
+ const n=document.getElementById('busNumber').value.trim();
+ const result=document.getElementById('liveBusResult');
+ if(!n){result.textContent='Avtobus raqamini kiriting.';return;}
+ const city=document.getElementById('citySelect').value==='kokand'?'Qo‘qon':'Toshkent';
+ const query=city+' avtobus '+n+' yo‘nalishi';
+ const url='https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(query);
+ result.innerHTML='<b>'+city+' · '+n+'-avtobus qidiruvi</b><small style="display:block;margin:7px 0;color:var(--muted)">Google Maps’da mavjud yo‘nalish sxemasini tekshiring. Bu qidiruv jonli avtobus GPS joylashuvini kafolatlamaydi.</small><a class="btn primary" style="display:inline-block;text-decoration:none;margin-top:5px" href="'+url+'" target="_blank" rel="noopener noreferrer">Google Maps’da ko‘rish ↗</a>';
+}
+document.getElementById('busFind').onclick=searchBusRoute;
+document.getElementById('busNumber').addEventListener('keydown',e=>{if(e.key==='Enter')searchBusRoute();});
 document.getElementById('sendRequest').onclick=()=>{const stop=document.getElementById('stopName').value.trim(),bus=document.getElementById('requestBus').value.trim(),count=Math.max(1,Math.min(50,Number(document.getElementById('peopleCount').value)||1));if(!stop||!bus){document.getElementById('requestStatus').textContent='Bekat va avtobus raqamini kiriting.';return}const arr=readRequests();arr.push({stop,bus,count,at:new Date().toISOString()});saveRequests(arr);document.getElementById('requestStatus').textContent='Demo so‘rov saqlandi. Haydovchi panelida shu qurilmada ko‘rinadi.'};
 document.getElementById('loadDriver').onclick=()=>{const n=document.getElementById('driverBus').value.trim();const rows=readRequests().filter(x=>x.bus===n);const total=rows.reduce((s,x)=>s+x.count,0);document.getElementById('driverRequests').innerHTML=rows.length?'<b>Jami: '+total+' kishi</b>'+rows.map(x=>'<div class="route"><b>'+x.stop+'</b><small>'+x.count+' kishi · '+new Date(x.at).toLocaleTimeString('uz-UZ')+'</small></div>').join(''):'Bu avtobus uchun so‘rov topilmadi.'};
 let gpsWatch=null;document.getElementById('shareGps').onclick=()=>{const n=document.getElementById('driverBus').value.trim();const out=document.getElementById('gpsStatus');if(!n){out.textContent='Avval avtobus raqamini kiriting.';return}if(!navigator.geolocation){out.textContent='Bu qurilmada GPS mavjud emas.';return}if(gpsWatch!==null){navigator.geolocation.clearWatch(gpsWatch);gpsWatch=null;out.textContent='GPS kuzatuvi to‘xtatildi.';return}gpsWatch=navigator.geolocation.watchPosition(p=>{out.textContent='GPS ishlayapti: '+p.coords.latitude.toFixed(5)+', '+p.coords.longitude.toFixed(5)+'. Hozircha serverga yuborilmayapti.'},()=>out.textContent='GPS ruxsati berilmadi yoki joylashuv aniqlanmadi.',{enableHighAccuracy:true,maximumAge:5000,timeout:15000})};
