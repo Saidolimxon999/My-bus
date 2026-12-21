@@ -2,7 +2,7 @@
 <html lang="uz">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#07111f"><title>My Bus — Aqlli transport</title>
+<meta name="theme-color" content="#07111f"><meta name="description" content="My Bus — yaqin bekatlar va transport xaritasi"><link rel="manifest" href="./manifest.json"><title>My Bus — Aqlli transport</title>
 <link rel="preconnect" href="https://unpkg.com"><link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <style>
 :root{--bg:#07111f;--panel:rgba(17,31,51,.82);--line:rgba(160,190,220,.16);--muted:#8fa4bd;--txt:#edf5ff;--blue:#55b7ff;--cyan:#65e4d2;--shadow:0 18px 55px #0005}
@@ -13,7 +13,7 @@
 <body><main class="app">
 <header class="top"><div class="brand"><div class="logo">🚌</div><div>My Bus<div class="tag">Aqlli transport platformasi</div></div></div><div class="topright"><span class="pill">🇺🇿 O‘zbekiston</span><button class="btn" id="locBtn">◎ Joylashuvim</button></div></header>
 <nav class="tabs" aria-label="Asosiy menyu"><button class="tab active" data-tab="home">Xarita</button><button class="tab" data-tab="routes">Yo‘nalishlar</button><button class="tab" data-tab="live">Jonli avtobus</button><button class="tab" data-tab="tickets">Chiptalar</button><button class="tab" data-tab="assistant">AI yordamchi</button><button class="tab" data-tab="register">Ro‘yxatdan o‘tish</button><button class="tab" data-tab="profile">Kabinet</button><button class="tab" data-tab="admin">Boshqaruv</button></nav>
-<section id="home" class="content active"><div class="layout"><div class="panel"><div class="maphead"><div><h2>Avtobuslar xaritasi</h2><div class="tag"><select id="citySelect" class="field" style="padding:7px 10px;margin-top:6px;max-width:210px"><option value="tashkent">Toshkent shahri</option><option value="kokand">Qo‘qon shahri</option></select></div></div><div style="display:flex;gap:7px;flex-wrap:wrap"><button class="btn" id="showBuses">🚌 Avtobuslar</button><button class="btn" id="refresh">↻ Yangilash</button></div></div><div id="map"></div><div class="mapnote">Toshkentdagi belgilar demo. Qo‘qon tanlanganda faqat tasdiqlangan GPS ma’lumotlari ko‘rsatiladi; rasmiy jonli GPS manbasi hozircha ulanmagan.</div></div><aside class="side"><div class="panel section"><h2>Shahar holati</h2><div class="stats"><div class="stat"><b id="statBusCount">3</b><span>Ko‘rsatilayotgan avtobus</span></div><div class="stat"><b id="statRouteCount">2</b><span>Yo‘nalish</span></div><div class="stat"><b id="statGps">Demo</b><span>GPS holati</span></div></div></div><div class="panel section"><h2>Yaqin avtobuslar</h2><div class="buslist" id="busList"></div></div><div class="panel section"><h2>📍 Joylashuvim va yaqin bekatlar</h2><div id="locationStatus" class="tag">Joylashuv aniqlanmoqda…</div><div id="nearbyStops" class="buslist" style="margin-top:12px"><div class="route">Joylashuv ruxsati kutilmoqda.</div></div><div class="notice">Bekat va yo‘nalish ma’lumotlari ochiq xarita manbasidan olinadi. Avtobus kelish vaqti faqat operatorning jonli GPS ma’lumoti mavjud bo‘lsa ko‘rsatiladi.</div></div><div class="panel section"><h2>Tezkor marshrut</h2><div class="search"><input id="from" class="field" placeholder="Qayerdan?"><input id="to" class="field" placeholder="Qayerga?"></div><button class="btn primary" style="width:100%;margin-top:10px" id="routeBtn">Marshrut topish</button><div id="routeResult" class="tag" style="margin-top:10px"></div></div></aside></div></section>
+<section id="home" class="content active"><div class="layout"><div class="panel"><div class="maphead"><div><h2>Avtobuslar xaritasi</h2><div class="tag"><select id="citySelect" class="field" style="padding:7px 10px;margin-top:6px;max-width:210px"><option value="tashkent">Toshkent shahri</option><option value="kokand">Qo‘qon shahri</option></select></div></div><div style="display:flex;gap:7px;flex-wrap:wrap"><a class="btn" id="liveTransitLink" href="https://yandex.uz/maps/" target="_blank" rel="noopener">🛰 Jonli transport</a><button class="btn" id="refresh">↻ Yangilash</button></div></div><div id="map"></div><div class="mapnote">Toshkentdagi belgilar demo. Qo‘qon tanlanganda faqat tasdiqlangan GPS ma’lumotlari ko‘rsatiladi; rasmiy jonli GPS manbasi hozircha ulanmagan.</div></div><aside class="side"><div class="panel section"><h2>Shahar holati</h2><div class="stats"><div class="stat"><b id="statBusCount">3</b><span>Ko‘rsatilayotgan avtobus</span></div><div class="stat"><b id="statRouteCount">2</b><span>Yo‘nalish</span></div><div class="stat"><b id="statGps">Demo</b><span>GPS holati</span></div></div></div><div class="panel section"><h2>Yaqin avtobuslar</h2><div class="buslist" id="busList"></div></div><div class="panel section"><h2>📍 Joylashuvim va yaqin bekatlar</h2><div id="locationStatus" class="tag">Joylashuv aniqlanmoqda…</div><div id="nearbyStops" class="buslist" style="margin-top:12px"><div class="route">Joylashuv ruxsati kutilmoqda.</div></div><div class="notice">Bekat va yo‘nalish ma’lumotlari ochiq xarita manbasidan olinadi. Avtobus kelish vaqti faqat operatorning jonli GPS ma’lumoti mavjud bo‘lsa ko‘rsatiladi.</div></div><div class="panel section"><h2>Tezkor marshrut</h2><div class="search"><input id="from" class="field" placeholder="Qayerdan?"><input id="to" class="field" placeholder="Qayerga?"></div><button class="btn primary" style="width:100%;margin-top:10px" id="routeBtn">Marshrut topish</button><div id="routeResult" class="tag" style="margin-top:10px"></div></div></aside></div></section>
 <section id="routes" class="content"><div class="panel section"><h2>Yo‘nalishlar</h2><p class="muted">Hozircha namuna yo‘nalishlar. Rasmiy transport ma’lumotlari ulanganda ro‘yxat yangilanadi.</p><div class="two"><div class="route"><b>🚌 1 — Markaziy yo‘nalish</b><small>Chilonzor → Amir Temur xiyoboni</small><div class="steps"><span class="chip">12 bekat</span><span class="chip">Taxminan 35 daqiqa</span></div></div><div class="route"><b>🚌  автобус  автобус  автобус</b><b> автобус  автобус </b><small>Yunusobod → Mustaqillik maydoni</small><div class="steps"><span class="chip">9 bekat</span><span class="chip">Taxminan 28 daqiqa</span></div></div></div></div></section>
 
 <section id="live" class="content"><div class="two">
@@ -30,26 +30,30 @@
 </div><div class="notice">Muhim: bu hozircha ro‘yxatdan o‘tish oynalarining prototipi. Haqiqiy akkaunt yaratish, SMS tasdiqlash va parolni xavfsiz saqlash uchun server autentifikatsiyasi (masalan, Supabase Auth) ulanishi kerak. Parollar ushbu sahifada saqlanmaydi.</div></div></section>
 <section id="profile" class="content"><div class="panel section"><h2>Yo‘lovchi kabineti</h2><label class="tag">Ismingiz</label><input class="field" id="name" placeholder="Ism" style="margin:7px 0 14px"><label class="tag">Sevimli yo‘nalish</label><select class="field" id="fav"><option>Tanlanmagan</option><option>1 — Markaziy yo‘nalish</option><option>2 — Yunusobod yo‘nalishi</option></select><button class="btn primary" id="saveProfile" style="margin-top:14px">Saqlash</button><div id="saved" class="tag" style="margin-top:10px"></div><div class="notice">Profil hozircha ushbu qurilmada saqlanadi. Hisoblararo sinxronlash uchun backend va autentifikatsiya kerak.</div></div></section>
 <section id="admin" class="content"><div class="panel section"><h2>Administrator paneli</h2><p class="muted">Demo ko‘rinish. Himoyalangan admin tizimi server autentifikatsiyasi bilan keyingi bosqichda yoqiladi.</p><div class="stats"><div class="stat"><b>3</b><span>Namuna transport</span></div><div class="stat"><b>2</b><span>Namuna yo‘nalish</span></div><div class="stat"><b>0</b><span>GPS qurilma ulangan</span></div></div><div class="notice">Bu sahifa hozircha boshqaruv maketi, ma’lumotlarni serverga yozmaydi. Ochiq admin kirishini yoqib qo‘ymaslik uchun server tomonda rollar va ruxsatlar sozlanishi shart.</div></div></section>
-<div class="footer">My Bus · Prototip v1.0 · Xarita © OpenStreetMap hissadorlari</div></main>
+<div class="footer">My Bus · Xarita © OpenStreetMap hissadorlari<br><button class="btn primary" id="installApp" style="margin-top:12px">⬇ Ilovani o‘rnatish</button><div id="installStatus" class="tag" style="margin-top:8px"></div></div></main>
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script><script>
 const buses=[{id:'1',name:'1-yo‘nalish',place:'Amir Temur xiyoboni yaqinida',eta:'Demo · 4 daq.',lat:41.3111,lng:69.2797},{id:'2',name:'2-yo‘nalish',place:'Mustaqillik maydoni yaqinida',eta:'Demo · 7 daq.',lat:41.2995,lng:69.2401},{id:'3',name:'3-yo‘nalish',place:'Chilonzor namunaviy nuqtasi',eta:'Demo · 10 daq.',lat:41.275,lng:69.203}];
 const list=document.getElementById('busList');
 function renderBusList(items){list.innerHTML=items.length?items.map(b=>'<div class="bus"><div class="busicon">🚌</div><div class="businfo"><b>'+b.name+'</b><small>'+b.place+'</small></div><div class="eta">'+b.eta+'</div></div>').join(''):'<div class="route"><b>Qo‘qon avtobuslari</b><small>Hozircha rasmiy GPS oqimi va tasdiqlangan avtobus raqamlari ulanmagan. Ma’lumot kelishi bilan har bir avtobus raqami va joylashuvi shu yerda chiqadi.</small></div>';}
 renderBusList(buses);
 document.querySelectorAll('.tab').forEach(btn=>btn.addEventListener('click',()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===btn));document.querySelectorAll('.content').forEach(x=>x.classList.toggle('active',x.id===btn.dataset.tab));if(btn.dataset.tab==='home'&&window.map)setTimeout(()=>map.invalidateSize(),100)}));
-let map;let busMarkers=[];let currentCity='tashkent';
+let map;let busMarkers=[];let currentCity='unknown';
 function clearBusMarkers(){busMarkers.forEach(m=>map.removeLayer(m));busMarkers=[];}
-function showCity(city){
+function showCity(city,coords=null){
  currentCity=city;clearBusMarkers();
- const kokand=city==='kokand';
- map.setView(kokand?[40.5283,70.9428]:[41.2995,69.2401],kokand?13:12);
- if(!kokand){buses.forEach(b=>busMarkers.push(L.marker([b.lat,b.lng]).addTo(map).bindPopup('<b>'+b.name+'</b><br>'+b.place+'<br><small>Namuna GPS nuqtasi — jonli emas</small>')));renderBusList(buses);
- document.getElementById('statBusCount').textContent='3';document.getElementById('statRouteCount').textContent='2';document.getElementById('statGps').textContent='Demo';
- }else{renderBusList([]);document.getElementById('statBusCount').textContent='—';document.getElementById('statRouteCount').textContent='—';document.getElementById('statGps').textContent='Ulanmagan';}
+ const centers={tashkent:[41.2995,69.2401],kokand:[40.5283,70.9428]};
+ const center=coords||centers[city]||[41.2,69.2];
+ map.setView(center,coords?15:(city==='kokand'?13:12));
+ renderBusList([]);
+ document.getElementById('statBusCount').textContent='—';
+ document.getElementById('statRouteCount').textContent='—';
+ document.getElementById('statGps').textContent='GPS ulanmagan';
+ document.getElementById('liveTransitLink').href='https://yandex.uz/maps/?ll='+center[1]+'%2C'+center[0]+'&z=15&l=masstransit';
 }
-if(window.L){map=L.map('map').setView([41.2995,69.2401],12);L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'© OpenStreetMap contributors',maxZoom:19}).addTo(map);showCity('tashkent')}else document.getElementById('map').innerHTML='<p style="padding:25px">Xarita kutubxonasi yuklanmadi. Internetni tekshiring.</p>';
+
+if(window.L){map=L.map('map').setView([41.2,69.2],6);L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'© OpenStreetMap contributors',maxZoom:19}).addTo(map);renderBusList([]);document.getElementById('statBusCount').textContent='—';document.getElementById('statRouteCount').textContent='—';document.getElementById('statGps').textContent='Joylashuv kutilmoqda';}else document.getElementById('map').innerHTML='<p style="padding:25px">Xarita kutubxonasi yuklanmadi. Internetni tekshiring.</p>';
 document.getElementById('citySelect').addEventListener('change',e=>showCity(e.target.value));
-document.getElementById('showBuses').onclick=()=>{if(currentCity==='kokand'){document.getElementById('locationStatus').textContent='Qo‘qonda rasmiy jonli avtobus GPS ma’lumoti ulanmagan.';return;}if(busMarkers.length){const group=L.featureGroup(busMarkers);map.fitBounds(group.getBounds().pad(.25));}else{showCity('tashkent');}};
+
 document.getElementById('refresh').onclick=()=>{document.getElementById('refresh').textContent='✓ Yangilandi';setTimeout(()=>document.getElementById('refresh').textContent='↻ Yangilash',1400)};
 document.getElementById('routeBtn').onclick=()=>{let a=document.getElementById('from').value.trim(),b=document.getElementById('to').value.trim();document.getElementById('routeResult').textContent=a&&b?'Demo tavsiya: yo‘nalishlar bo‘limidagi namuna marshrutlarni tekshiring. Haqiqiy yo‘l hisoblash hali ulanmagan.':'Iltimos, boshlanish va manzilni kiriting.'};
 document.getElementById('askBtn').onclick=()=>{let q=document.getElementById('ask').value.trim();document.getElementById('answer').textContent=q?'Hozirgi demo ma’lumotlarida 1 va 2-yo‘nalish namunalari mavjud. Aniq safar rejasini tuzish uchun rasmiy bekatlar va marshrutlar bazasi ulanishi kerak.':'Savolingizni kiriting.'};
@@ -74,10 +78,25 @@ async function loadNearbyStops(lat,lon){
   nearbyStops.querySelectorAll('[data-lat]').forEach(b=>b.addEventListener('click',()=>{const a=+b.dataset.lat,o=+b.dataset.lon;map.setView([a,o],17);L.marker([a,o]).addTo(map).bindPopup('Avtobus bekati').openPopup();}));
  }catch(e){nearbyStops.innerHTML='<div class="route">Bekatlarni yuklab bo‘lmadi. Internetni tekshiring yoki keyinroq urinib ko‘ring.</div>';}
 }
+async function detectCity(lat,lon){
+ const sel=document.getElementById('citySelect');
+ try{
+  const url='https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat='+lat+'&lon='+lon+'&zoom=10&accept-language=uz';
+  const res=await fetch(url);if(!res.ok)throw Error('reverse geocode');
+  const d=await res.json(),a=d.address||{},name=a.city||a.town||a.municipality||a.county||a.state||'Joylashuv';
+  const n=(name+' '+(a.city_district||'')).toLowerCase();
+  let city='other';
+  if(n.includes('toshkent')||n.includes('tashkent'))city='tashkent';
+  else if(n.includes('qo‘qon')||n.includes("qo'qon")||n.includes('kokand'))city='kokand';
+  if(city==='other'){if(![...sel.options].some(o=>o.value==='other'))sel.add(new Option(name,'other'));sel.value='other';locationStatus.textContent='Joylashuv: '+name+'. Xarita aynan shu joyda ochildi; jonli avtobus GPS ma’lumoti ulanmagan.';}
+  else{sel.value=city;locationStatus.textContent='Joylashuv: '+name+'. Xarita siz turgan joyga moslandi.';}
+  showCity(city,[lat,lon]);
+ }catch(e){locationStatus.textContent='Joylashuv aniqlandi, lekin shahar nomi topilmadi. Xarita siz turgan joyda turibdi.';showCity('other',[lat,lon]);}
+}
 function locateMe(){
  if(!navigator.geolocation){locationStatus.textContent='Brauzer geolokatsiyani qo‘llamaydi.';return;}
  locationStatus.textContent='Joylashuv ruxsati so‘ralmoqda…';
- navigator.geolocation.getCurrentPosition(p=>{const lat=p.coords.latitude,lon=p.coords.longitude;locationStatus.textContent='Joylashuv aniqlandi · aniqlik '+Math.round(p.coords.accuracy)+' m';if(map){if(userLocationMarker)map.removeLayer(userLocationMarker);userLocationMarker=L.circleMarker([lat,lon],{radius:9,color:'#20c7a5',fillColor:'#20c7a5',fillOpacity:.9}).addTo(map).bindPopup('Sizning joylashuvingiz');if(currentCity==='kokand'){map.setView([lat,lon],15);userLocationMarker.openPopup();}}loadNearbyStops(lat,lon);},err=>{locationStatus.textContent=err.code===1?'Joylashuv ruxsati berilmadi. Brauzer sozlamasidan ruxsat bering.':'Joylashuv aniqlanmadi. GPS va internetni tekshiring.';nearbyStops.innerHTML='<div class="route">Yaqin bekatlar uchun joylashuv ruxsati kerak.</div>';},{enableHighAccuracy:true,maximumAge:60000,timeout:15000});
+ navigator.geolocation.getCurrentPosition(p=>{const lat=p.coords.latitude,lon=p.coords.longitude;locationStatus.textContent='Joylashuv aniqlandi. Shahar aniqlanmoqda…';if(map){if(userLocationMarker)map.removeLayer(userLocationMarker);userLocationMarker=L.circleMarker([lat,lon],{radius:9,color:'#20c7a5',fillColor:'#20c7a5',fillOpacity:.9}).addTo(map).bindPopup('Sizning joylashuvingiz');map.setView([lat,lon],15);userLocationMarker.openPopup();}detectCity(lat,lon);loadNearbyStops(lat,lon);},err=>{locationStatus.textContent=err.code===1?'Joylashuv ruxsati berilmadi. Brauzer sozlamasidan ruxsat bering.':'Joylashuv aniqlanmadi. GPS va internetni tekshiring.';nearbyStops.innerHTML='<div class="route">Yaqin bekatlar uchun joylashuv ruxsati kerak.</div>';},{enableHighAccuracy:true,maximumAge:60000,timeout:15000});
 }
 document.getElementById('locBtn').onclick=locateMe;
 // DOM elementlari tayyor bo‘lgach, avtomatik joylashuv so‘raladi.
@@ -89,4 +108,13 @@ document.getElementById('busFind').onclick=()=>{const n=document.getElementById(
 document.getElementById('sendRequest').onclick=()=>{const stop=document.getElementById('stopName').value.trim(),bus=document.getElementById('requestBus').value.trim(),count=Math.max(1,Math.min(50,Number(document.getElementById('peopleCount').value)||1));if(!stop||!bus){document.getElementById('requestStatus').textContent='Bekat va avtobus raqamini kiriting.';return}const arr=readRequests();arr.push({stop,bus,count,at:new Date().toISOString()});saveRequests(arr);document.getElementById('requestStatus').textContent='Demo so‘rov saqlandi. Haydovchi panelida shu qurilmada ko‘rinadi.'};
 document.getElementById('loadDriver').onclick=()=>{const n=document.getElementById('driverBus').value.trim();const rows=readRequests().filter(x=>x.bus===n);const total=rows.reduce((s,x)=>s+x.count,0);document.getElementById('driverRequests').innerHTML=rows.length?'<b>Jami: '+total+' kishi</b>'+rows.map(x=>'<div class="route"><b>'+x.stop+'</b><small>'+x.count+' kishi · '+new Date(x.at).toLocaleTimeString('uz-UZ')+'</small></div>').join(''):'Bu avtobus uchun so‘rov topilmadi.'};
 let gpsWatch=null;document.getElementById('shareGps').onclick=()=>{const n=document.getElementById('driverBus').value.trim();const out=document.getElementById('gpsStatus');if(!n){out.textContent='Avval avtobus raqamini kiriting.';return}if(!navigator.geolocation){out.textContent='Bu qurilmada GPS mavjud emas.';return}if(gpsWatch!==null){navigator.geolocation.clearWatch(gpsWatch);gpsWatch=null;out.textContent='GPS kuzatuvi to‘xtatildi.';return}gpsWatch=navigator.geolocation.watchPosition(p=>{out.textContent='GPS ishlayapti: '+p.coords.latitude.toFixed(5)+', '+p.coords.longitude.toFixed(5)+'. Hozircha serverga yuborilmayapti.'},()=>out.textContent='GPS ruxsati berilmadi yoki joylashuv aniqlanmadi.',{enableHighAccuracy:true,maximumAge:5000,timeout:15000})};
+let installPrompt=null;
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();installPrompt=e;});
+document.getElementById('installApp').onclick=async()=>{
+ const status=document.getElementById('installStatus');
+ if(installPrompt){installPrompt.prompt();const choice=await installPrompt.userChoice;status.textContent=choice.outcome==='accepted'?'Ilova o‘rnatish boshlandi.':'O‘rnatish bekor qilindi.';installPrompt=null;return;}
+ if(window.matchMedia('(display-mode: standalone)').matches){status.textContent='My Bus allaqachon ilova sifatida o‘rnatilgan.';return;}
+ status.textContent='Brauzer menyusini oching va “Ilovani o‘rnatish” yoki “Bosh ekranga qo‘shish”ni tanlang. APK hali tayyorlanmagan.';
+};
+if('serviceWorker' in navigator && location.protocol.startsWith('http'))window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
 </script></body></html>
