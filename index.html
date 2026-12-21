@@ -148,13 +148,27 @@ setInterval(()=>{if(mapTiles)mapTiles.redraw();},300000);
 const readRequests=()=>{try{return JSON.parse(localStorage.getItem('mybus-demo-requests')||'[]')}catch{return []}};
 const saveRequests=v=>localStorage.setItem('mybus-demo-requests',JSON.stringify(v));
 function searchBusRoute(){
- const n=document.getElementById('busNumber').value.trim();
+ const n=document.getElementById('busNumber').value.trim().replace(/[^0-9]/g,'');
  const result=document.getElementById('liveBusResult');
  if(!n){result.textContent='Avtobus raqamini kiriting.';return;}
  const city=document.getElementById('citySelect').value==='kokand'?'Qo‘qon':'Toshkent';
- const query=city+' avtobus '+n+' yo‘nalishi';
- const url='https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(query);
- result.innerHTML='<b>'+city+' · '+n+'-avtobus qidiruvi</b><small style="display:block;margin:7px 0;color:var(--muted)">Google Maps’da mavjud yo‘nalish sxemasini tekshiring. Bu qidiruv jonli avtobus GPS joylashuvini kafolatlamaydi.</small><a class="btn primary" style="display:inline-block;text-decoration:none;margin-top:5px" href="'+url+'" target="_blank" rel="noopener noreferrer">Google Maps’da ko‘rish ↗</a>';
+ if(city==='Qo‘qon'){
+  const known={
+   '25':{name:'25-yo‘nalish',source:'Qo‘qon shahar BXM yo‘nalishlari ro‘yxatida qayd etilgan.'},
+   '33':{name:'33-yo‘nalish',source:'Qo‘qon shahar BXM yo‘nalishlari ro‘yxatida qayd etilgan.'},
+   '66':{name:'66-yo‘nalish',source:'Qo‘qon shahar BXM yo‘nalishlari ro‘yxatida qayd etilgan.'}
+  };
+  const route=known[n];
+  if(route){
+   const url='https://www.google.com/maps/search/?api=1&query='+encodeURIComponent('Qo‘qon '+n+' avtobus bekati yo‘nalishi');
+   result.innerHTML='<b>🚌 Qo‘qon · '+route.name+'</b><small style="display:block;margin:7px 0;color:var(--muted)">'+route.source+'</small><small style="display:block;color:var(--muted)">Yo‘nalish raqami tasdiqlangan. Bekatlar ketma-ketligi va avtobusning hozirgi GPS joylashuvi ochiq manbada tasdiqlanmadi.</small><a class="btn primary" style="display:inline-block;text-decoration:none;margin-top:10px" href="'+url+'" target="_blank" rel="noopener noreferrer">Xaritada qidirish ↗</a>';
+  }else{
+   result.innerHTML='<b>Qo‘qon · '+n+'-yo‘nalish</b><small style="display:block;margin-top:7px;color:var(--muted)">Hozircha tekshirilgan ro‘yxatda bu raqam topilmadi. Mavjud tasdiqlangan raqamlar: 25, 33, 66. Bu ro‘yxat to‘liq bo‘lmasligi mumkin.</small>';
+  }
+  return;
+ }
+ const url='https://www.google.com/maps/search/?api=1&query='+encodeURIComponent('Toshkent avtobus '+n+' yo‘nalishi');
+ result.innerHTML='<b>Toshkent · '+n+'-avtobus</b><small style="display:block;margin:7px 0;color:var(--muted)">Toshkent yo‘nalishlari bo‘yicha jonli ma’lumot bazasi ulanmagan. Xarita qidiruvi orqali tekshirish mumkin.</small><a class="btn primary" style="display:inline-block;text-decoration:none;margin-top:5px" href="'+url+'" target="_blank" rel="noopener noreferrer">Xaritada qidirish ↗</a>';
 }
 document.getElementById('busFind').onclick=searchBusRoute;
 document.getElementById('busNumber').addEventListener('keydown',e=>{if(e.key==='Enter')searchBusRoute();});
