@@ -51,7 +51,8 @@ function showCity(city,coords=null){
  
 }
 
-if(window.L){map=L.map('map').setView([41.2,69.2],6);mapTiles=L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'© OpenStreetMap contributors',maxZoom:19}).addTo(map);renderBusList([]);document.getElementById('statBusCount').textContent='—';document.getElementById('statRouteCount').textContent='—';document.getElementById('statGps').textContent='Joylashuv kutilmoqda';}else document.getElementById('map').innerHTML='<p style="padding:25px">Xarita kutubxonasi yuklanmadi. Internetni tekshiring.</p>';
+let stopMarkers=null;
+if(window.L){map=L.map('map').setView([41.2,69.2],6);mapTiles=L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'© OpenStreetMap contributors',maxZoom:19}).addTo(map);stopMarkers=L.layerGroup().addTo(map);renderBusList([]);document.getElementById('statBusCount').textContent='—';document.getElementById('statRouteCount').textContent='—';document.getElementById('statGps').textContent='Joylashuv kutilmoqda';}else document.getElementById('map').innerHTML='<p style="padding:25px">Xarita kutubxonasi yuklanmadi. Internetni tekshiring.</p>';
 document.getElementById('citySelect').addEventListener('change',e=>showCity(e.target.value,e.target.value==='other'?detectedCoords:null));
 
 document.getElementById('refresh').onclick=()=>{const p=userLocationMarker&&userLocationMarker.getLatLng();if(p){loadNearbyStops(p.lat,p.lng);map.setView(p,Math.max(map.getZoom(),15));}if(mapTiles)mapTiles.redraw();document.getElementById('refresh').textContent='✓ Yangilandi';setTimeout(()=>document.getElementById('refresh').textContent='↻ Yangilash',1400)};
@@ -64,20 +65,39 @@ document.getElementById('name').value=localStorage.getItem('mybus-name')||'';doc
 let userLocationMarker=null;
 const locationStatus=document.getElementById('locationStatus'),nearbyStops=document.getElementById('nearbyStops');
 function distanceMeters(a,b,c,d){const R=6371000,toRad=x=>x*Math.PI/180,x=toRad(c-a),y=toRad(d-b),h=Math.sin(x/2)**2+Math.cos(toRad(a))*Math.cos(toRad(c))*Math.sin(y/2)**2;return 2*R*Math.asin(Math.sqrt(h));}
+let stopsLoading=false;
+function escapeStopText(value){return String(value).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));}
 async function loadNearbyStops(lat,lon){
+ if(stopsLoading)return;
+ stopsLoading=true;
  nearbyStops.innerHTML='<div class="route">Yaqin bekatlar qidirilmoqda…</div>';
- const q='[out:json][timeout:15];(node["highway"="bus_stop"](around:1800,'+lat+','+lon+');node["public_transport"="platform"]["bus"="yes"](around:1800,'+lat+','+lon+');way["public_transport"="platform"]["bus"="yes"](around:1800,'+lat+','+lon+'););out center tags;';
+ const q='[out:json][timeout:12];(node["highway"="bus_stop"](around:2500,'+lat+','+lon+');node["public_transport"="platform"]["bus"="yes"](around:2500,'+lat+','+lon+');way["highway"="bus_stop"](around:2500,'+lat+','+lon+');way["public_transport"="platform"]["bus"="yes"](around:2500,'+lat+','+lon+'););out center tags;';
+ const endpoints=['https://overpass.kumi.systems/api/interpreter','https://overpass-api.de/api/interpreter'];
  try{
-  const res=await fetch('https://overpass-api.de/api/interpreter',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded;charset=UTF-8'},body:'data='+encodeURIComponent(q)});
-  if(!res.ok)throw Error('Overpass error');
-  const data=await res.json(),stops=(data.elements||[]).map(el=>{const t=el.tags||{},p=el.center||el;return {name:t.name||t['name:uz']||'Avtobus bekati',ref:t.ref||t.local_ref||t.route_ref||'',lat:p.lat,lon:p.lon};}).filter(s=>Number.isFinite(s.lat)&&Number.isFinite(s.lon));
+  let data=null,lastError=null;
+  for(const endpoint of endpoints){
+   const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),14000);
+   try{
+    const res=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded;charset=UTF-8'},body:'data='+encodeURIComponent(q),signal:controller.signal});
+    if(!res.ok)throw Error('HTTP '+res.status);
+    data=await res.json();break;
+   }catch(err){lastError=err;}finally{clearTimeout(timer);}
+  }
+  if(!data)throw lastError||Error('Bekat manbasi javob bermadi');
+  const stops=(data.elements||[]).map(el=>{const t=el.tags||{},p=el.center||el;return {name:t.name||t['name:uz']||'Avtobus bekati',ref:t.ref||t.local_ref||t.route_ref||'',lat:p.lat,lon:p.lon};}).filter(s=>Number.isFinite(s.lat)&&Number.isFinite(s.lon));
   stops.sort((a,b)=>distanceMeters(lat,lon,a.lat,a.lon)-distanceMeters(lat,lon,b.lat,b.lon));
-  const unique=stops.filter((s,i,a)=>a.findIndex(x=>x.name===s.name&&Math.abs(x.lat-s.lat)<.0001&&Math.abs(x.lon-s.lon)<.0001)===i).slice(0,6);
-  if(!unique.length){nearbyStops.innerHTML='<div class="route">Yaqin atrofda ochiq xarita bazasida avtobus bekati topilmadi.</div>';return;}
-  nearbyStops.innerHTML=unique.map((s,i)=>{const d=Math.round(distanceMeters(lat,lon,s.lat,s.lon));return '<div class="bus"><div class="busicon">🚏</div><div class="businfo"><b>'+(i+1)+'. '+s.name+'</b><small>'+(d<1000?d+' m':(d/1000).toFixed(1)+' km')+' · '+(s.ref?'Yo‘nalish: '+s.ref:'Raqam ochiq xaritada yo‘q')+'</small><small>Kelish vaqti: jonli GPS ulanmagan</small></div><button class="btn" data-lat="'+s.lat+'" data-lon="'+s.lon+'">Xarita</button></div>';}).join('');
-  nearbyStops.querySelectorAll('[data-lat]').forEach(b=>b.addEventListener('click',()=>{const a=+b.dataset.lat,o=+b.dataset.lon;map.setView([a,o],17);L.marker([a,o]).addTo(map).bindPopup('Avtobus bekati').openPopup();}));
- }catch(e){nearbyStops.innerHTML='<div class="route">Bekatlarni yuklab bo‘lmadi. Internetni tekshiring yoki keyinroq urinib ko‘ring.</div>';}
+  const unique=stops.filter((s,i,a)=>a.findIndex(x=>x.name===s.name&&Math.abs(x.lat-s.lat)<.0001&&Math.abs(x.lon-s.lon)<.0001)===i).slice(0,10);
+  if(stopMarkers)stopMarkers.clearLayers();
+  if(!unique.length){nearbyStops.innerHTML='<div class="route">Bu joy atrofida OpenStreetMap bazasida bekat topilmadi. Xarita yangilandi.</div>';return;}
+  unique.forEach(s=>{
+   if(stopMarkers)L.marker([s.lat,s.lon]).bindPopup('<b>'+escapeStopText(s.name)+'</b><br>Avtobus bekati').addTo(stopMarkers);
+  });
+  nearbyStops.innerHTML=unique.map((s,i)=>{const d=Math.round(distanceMeters(lat,lon,s.lat,s.lon));return '<div class="bus"><div class="busicon">🚏</div><div class="businfo"><b>'+(i+1)+'. '+escapeStopText(s.name)+'</b><small>'+(d<1000?d+' m':(d/1000).toFixed(1)+' km')+' · '+(s.ref?'Yo‘nalish: '+escapeStopText(s.ref):'Raqam ochiq xaritada yo‘q')+'</small><small>Bekat xaritada belgilandi · Kelish vaqti uchun jonli GPS kerak</small></div><button class="btn" data-lat="'+s.lat+'" data-lon="'+s.lon+'">Ko‘rsatish</button></div>';}).join('');
+  nearbyStops.querySelectorAll('[data-lat]').forEach(b=>b.addEventListener('click',()=>{const a=+b.dataset.lat,o=+b.dataset.lon;map.setView([a,o],17);}));
+ }catch(e){nearbyStops.innerHTML='<div class="route">Bekat serveri hozir javob bermadi. Internetni tekshiring yoki “Yangilash” tugmasini bosing.</div>';}
+ finally{stopsLoading=false;}
 }
+
 async function detectCity(lat,lon){
  const sel=document.getElementById('citySelect');
  try{
