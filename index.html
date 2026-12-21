@@ -37,7 +37,7 @@ const list=document.getElementById('busList');
 function renderBusList(items){list.innerHTML=items.length?items.map(b=>'<div class="bus"><div class="busicon">🚌</div><div class="businfo"><b>'+b.name+'</b><small>'+b.place+'</small></div><div class="eta">'+b.eta+'</div></div>').join(''):'<div class="route"><b>Jonli avtobus ma’lumoti ulanmagan</b><small>Bu hudud uchun rasmiy GPS oqimi ulanmagani sababli avtobus raqami va kelish vaqtini soxta ko‘rsatmaymiz.</small></div>';}
 renderBusList(buses);
 document.querySelectorAll('.tab').forEach(btn=>btn.addEventListener('click',()=>{document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x===btn));document.querySelectorAll('.content').forEach(x=>x.classList.toggle('active',x.id===btn.dataset.tab));if(btn.dataset.tab==='home'&&window.map)setTimeout(()=>map.invalidateSize(),100)}));
-let map;let busMarkers=[];let currentCity='unknown';
+let map,mapTiles;let busMarkers=[];let currentCity='unknown';
 function clearBusMarkers(){busMarkers.forEach(m=>map.removeLayer(m));busMarkers=[];}
 function showCity(city,coords=null){
  currentCity=city;clearBusMarkers();
@@ -51,10 +51,10 @@ function showCity(city,coords=null){
  
 }
 
-if(window.L){map=L.map('map').setView([41.2,69.2],6);L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'© OpenStreetMap contributors',maxZoom:19}).addTo(map);renderBusList([]);document.getElementById('statBusCount').textContent='—';document.getElementById('statRouteCount').textContent='—';document.getElementById('statGps').textContent='Joylashuv kutilmoqda';}else document.getElementById('map').innerHTML='<p style="padding:25px">Xarita kutubxonasi yuklanmadi. Internetni tekshiring.</p>';
+if(window.L){map=L.map('map').setView([41.2,69.2],6);mapTiles=L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png',{attribution:'© OpenStreetMap contributors',maxZoom:19}).addTo(map);renderBusList([]);document.getElementById('statBusCount').textContent='—';document.getElementById('statRouteCount').textContent='—';document.getElementById('statGps').textContent='Joylashuv kutilmoqda';}else document.getElementById('map').innerHTML='<p style="padding:25px">Xarita kutubxonasi yuklanmadi. Internetni tekshiring.</p>';
 document.getElementById('citySelect').addEventListener('change',e=>showCity(e.target.value,e.target.value==='other'?detectedCoords:null));
 
-document.getElementById('refresh').onclick=()=>{document.getElementById('refresh').textContent='✓ Yangilandi';setTimeout(()=>document.getElementById('refresh').textContent='↻ Yangilash',1400)};
+document.getElementById('refresh').onclick=()=>{const p=userLocationMarker&&userLocationMarker.getLatLng();if(p){loadNearbyStops(p.lat,p.lng);map.setView(p,Math.max(map.getZoom(),15));}if(mapTiles)mapTiles.redraw();document.getElementById('refresh').textContent='✓ Yangilandi';setTimeout(()=>document.getElementById('refresh').textContent='↻ Yangilash',1400)};
 document.getElementById('routeBtn').onclick=()=>{let a=document.getElementById('from').value.trim(),b=document.getElementById('to').value.trim();document.getElementById('routeResult').textContent=a&&b?'Demo tavsiya: yo‘nalishlar bo‘limidagi namuna marshrutlarni tekshiring. Haqiqiy yo‘l hisoblash hali ulanmagan.':'Iltimos, boshlanish va manzilni kiriting.'};
 document.getElementById('askBtn').onclick=()=>{let q=document.getElementById('ask').value.trim();document.getElementById('answer').textContent=q?'Hozirgi demo ma’lumotlarida 1 va 2-yo‘nalish namunalari mavjud. Aniq safar rejasini tuzish uchun rasmiy bekatlar va marshrutlar bazasi ulanishi kerak.':'Savolingizni kiriting.'};
 document.getElementById('saveProfile').onclick=()=>{localStorage.setItem('mybus-name',document.getElementById('name').value);localStorage.setItem('mybus-fav',document.getElementById('fav').value);document.getElementById('saved').textContent='Saqlandi';};
@@ -120,6 +120,10 @@ document.getElementById('locBtn').onclick=locateMe;
 document.getElementById('followLocation').onclick=()=>{if(userLocationMarker&&map){map.setView(userLocationMarker.getLatLng(),16);userLocationMarker.openPopup();}else locateMe();};
 // DOM tayyor bo‘lgach, GPS avtomatik yoqiladi va xarita shu nuqtaga markazlanadi.
 locateMe();
+// Xarita ma'lumotlari avtomatik yangilanadi: yaqin bekatlar har 60 soniyada,
+// xarita plitkalari esa har 5 daqiqada qayta yuklanadi.
+setInterval(()=>{if(userLocationMarker){const p=userLocationMarker.getLatLng();loadNearbyStops(p.lat,p.lng);}if(mapTiles)mapTiles.redraw();},60000);
+setInterval(()=>{if(mapTiles)mapTiles.redraw();},300000);
 
 const readRequests=()=>{try{return JSON.parse(localStorage.getItem('mybus-demo-requests')||'[]')}catch{return []}};
 const saveRequests=v=>localStorage.setItem('mybus-demo-requests',JSON.stringify(v));
