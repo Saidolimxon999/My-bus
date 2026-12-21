@@ -195,4 +195,30 @@ document.getElementById('installApp').onclick=async()=>{
 };
 const splash=document.getElementById('introSplash');const closeSplash=()=>{if(splash)splash.classList.add('done');};document.getElementById('skipIntro').addEventListener('click',closeSplash);window.addEventListener('load',()=>setTimeout(closeSplash,1900));setTimeout(closeSplash,3500);
 if('serviceWorker' in navigator && location.protocol.startsWith('http'))window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+
+// mybus-update-check: GitHub Pages yangi versiyasini avtomatik aniqlash
+(async()=>{
+ let currentVersion='';
+ const getVersion=async()=>{
+  const response=await fetch('./index.html?update_check='+Date.now(),{cache:'no-store'});
+  if(!response.ok)throw new Error('Version check failed');
+  const source=await response.text();
+  let hash=2166136261;
+  for(let i=0;i<source.length;i++){hash^=source.charCodeAt(i);hash=Math.imul(hash,16777619);}
+  return (hash>>>0).toString(16);
+ };
+ try{currentVersion=await getVersion();}catch(e){}
+ setInterval(async()=>{
+  if(document.visibilityState!=='visible')return;
+  try{
+   const latest=await getVersion();
+   if(currentVersion && latest!==currentVersion){
+    // Yangilanish paytida foydalanuvchi yozayotgan bo‘lsa, inputni yo‘qotmaslik uchun kutamiz.
+    const el=document.activeElement;
+    if(el && /INPUT|TEXTAREA|SELECT/.test(el.tagName))return;
+    location.reload();
+   }
+  }catch(e){}
+ },60000);
+})();
 </script></body></html>
